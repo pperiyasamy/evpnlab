@@ -1,0 +1,35 @@
+name: evpnl2
+
+topology:
+  nodes:
+    leaf1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      binds:
+        - leaf1/:/etc/frr/
+        - leaf1/setup.sh:/setup.sh
+    leaf2:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      binds:
+        - leaf2/:/etc/frr/
+        - leaf2/setup.sh:/setup.sh
+
+    HOST1:
+      kind: linux
+      image: praqma/network-multitool:latest
+      binds:
+        - host1/setup.sh:/setup.sh
+      cmd: bash /setup.sh
+
+    HOST2:
+      kind: linux
+      image: praqma/network-multitool:latest
+      binds:
+        - host2/setup.sh:/setup.sh
+      cmd: bash /setup.sh
+
+  links:
+    - endpoints: ["leaf1:eth1", "leaf2:eth1"]
+    - endpoints: ["HOST1:eth1", "leaf1:eth2"]
+    - endpoints: ["HOST2:eth1", "leaf2:eth2"]
